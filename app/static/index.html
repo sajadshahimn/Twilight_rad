@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="rosegold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12070a">
+<title>Twilight Radar v2.2 · کنسول استودیویی</title>
+<link rel="stylesheet" href="/panel/static/panel.css?v=radar22">
+</head>
+<body>
+<div class="bg"><div class="orb orb--1"></div><div class="orb orb--2"></div><div class="orb orb--3"></div><div class="stars"></div></div>
+
+<div class="lock" id="lock" hidden>
+  <form class="lock__card glass" id="lock-form">
+    <h2 style="margin:0">ورود به پنل رادار</h2>
+    <p class="muted" style="margin:0">توکن پنل (PANEL_TOKEN) را وارد کنید</p>
+    <input type="password" id="lock-token" placeholder="••••••••">
+    <button class="btn btn--primary" type="submit">ورود</button>
+    <small id="lock-err" style="color:#fb7185" hidden>توکن اشتباه است</small>
+  </form>
+</div>
+
+<div class="studio">
+  <header class="topbar glass">
+    <div class="brand">
+      <h1>Twilight Radar</h1>
+      <small>رصدگر تلگرام + اینستاگرام + تحلیل هم‌زمانی · v2.2 Pro</small>
+    </div>
+    <div class="top-tools">
+      <div class="theme-switch" id="theme-switch">
+        <button type="button" data-theme="rosegold" class="on">رز گلد</button>
+        <button type="button" data-theme="cosmic">کهکشانی</button>
+      </div>
+      <button class="btn btn--sm" id="btn-refresh" type="button">⟳</button>
+    </div>
+  </header>
+
+  <div class="split">
+    <section class="stage glass">
+      <div class="radar-ring">
+        <div>
+          <b id="st-online">0</b>
+          <span>آنلاین الان</span>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>اهداف تلگرام</span><b id="st-total">0</b></div>
+        <div class="kpi"><span>پیج اینستاگرام</span><b id="st-ig">0</b></div>
+        <div class="kpi"><span>نشست آنلاین</span><b id="st-sessions">0</b></div>
+        <div class="kpi"><span>تغییرات پروفایل</span><b id="st-changes">0</b></div>
+      </div>
+      <form class="add" id="add-form">
+        <input id="add-input" placeholder="@username یا آیدی عددی تلگرام..." autocomplete="off">
+        <button class="btn btn--primary btn--sm" type="submit">افزودن</button>
+      </form>
+    </section>
+
+    <section class="console glass">
+      <div class="tab-strip" id="tab-strip">
+        <button class="tab-pill on" data-tab="targets" type="button">اهداف و نمودار</button>
+        <button class="tab-pill" data-tab="sessions" type="button">تاریخچه آنلاین</button>
+        <button class="tab-pill" data-tab="changes" type="button">تغییرات و گالری</button>
+        <button class="tab-pill" data-tab="sync" type="button">هم‌زمانی دو نفر</button>
+        <button class="tab-pill" data-tab="ig" type="button">اینستاگرام</button>
+        <button class="tab-pill" data-tab="tools" type="button">ابزار فنی</button>
+      </div>
+
+      <div class="tab-pane on" data-pane="targets" id="targets-list"></div>
+      <div class="tab-pane" data-pane="sessions" id="sessions-list"></div>
+
+      <div class="tab-pane" data-pane="changes">
+        <div class="gallery" id="photo-gallery"></div>
+        <div id="changes-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      </div>
+
+      <div class="tab-pane" data-pane="sync">
+        <div class="sync-box">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <select id="sync-a" style="flex:1"></select>
+            <select id="sync-b" style="flex:1"></select>
+            <button class="btn btn--primary btn--sm" id="btn-sync" type="button">محاسبه هم‌زمانی</button>
+          </div>
+          <div id="sync-out" class="muted">دو کاربر را انتخاب کنید تا درصد هم‌زمانی ۴۸ ساعته محاسبه شود.</div>
+        </div>
+      </div>
+
+
+      <div class="tab-pane" data-pane="tools">
+        <div class="sync-box">
+          <b>پاک‌سازی EXIF عکس</b>
+          <form class="add" id="exif-form"><input type="file" id="exif-file" accept="image/*"><button class="btn btn--primary btn--sm" type="submit">پاک‌سازی</button></form>
+          <div id="exif-out" class="muted">عکس را انتخاب کنید تا EXIF بررسی و پاک شود.</div>
+        </div>
+        <div class="sync-box">
+          <b>بررسی دامنه، DNS، SSL و Wayback</b>
+          <form class="add" id="dom-form"><input id="dom-input" placeholder="example.com"><button class="btn btn--primary btn--sm" type="submit">بررسی</button></form>
+          <div id="dom-out" class="muted">دامنه را وارد کنید.</div>
+        </div>
+        <div class="sync-box">
+          <b>کانال‌های خبری عمومی</b>
+          <form class="add" id="pch-form"><input id="pch-input" placeholder="@channel عمومی..."><label class="muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="pch-tr" style="flex:0">ترجمه</label><button class="btn btn--primary btn--sm" type="submit">افزودن</button></form>
+          <div id="pch-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="ig">
+        <form class="add" id="ig-form">
+          <input id="ig-input" placeholder="نام کاربری پیج اینستاگرام (بدون @)..." autocomplete="off">
+          <button class="btn btn--primary btn--sm" type="submit">افزودن پیج</button>
+        </form>
+        <div id="ig-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="ig-changes" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const applyTheme = (t) => {
+    const v = t === "cosmic" ? "cosmic" : "rosegold";
+    document.documentElement.setAttribute("data-theme", v);
+    try { localStorage.setItem("tw_radar_theme", v); } catch(_) {}
+    document.querySelectorAll("#theme-switch button").forEach((b) => b.classList.toggle("on", b.dataset.theme === v));
+  };
+  let saved = "rosegold";
+  try { saved = localStorage.getItem("tw_radar_theme") || "rosegold"; } catch(_) {}
+  applyTheme(saved);
+  document.querySelectorAll("#theme-switch button").forEach((b) => b.onclick = () => applyTheme(b.dataset.theme));
+
+  document.querySelectorAll("#tab-strip .tab-pill").forEach((btn) => {
+    btn.onclick = () => {
+      const t = btn.dataset.tab;
+      document.querySelectorAll("#tab-strip .tab-pill").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("on", p.dataset.pane === t));
+    };
+  });
+
+  async function api(url, body) {
+    const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    if (r.status === 401) { $("lock").hidden = false; throw new Error("auth"); }
+    return r.json();
+  }
+
+  async function refresh() {
+    try {
+      const d = await api("/api/radar/overview");
+      if (!d.ok) return;
+      $("lock").hidden = true;
+      $("st-online").textContent = d.stats.online;
+      $("st-total").textContent = d.stats.total;
+      $("st-ig").textContent = d.stats.ig_total || 0;
+      $("st-sessions").textContent = d.stats.sessions;
+      $("st-changes").textContent = d.stats.changes;
+
+      // Sync dropdowns
+      const sa = $("sync-a"), sb = $("sync-b");
+      const prevA = sa.value, prevB = sb.value;
+      sa.innerHTML = ""; sb.innerHTML = "";
+      d.targets.forEach((t) => {
+        const lbl = ((t.first_name + " " + t.last_name).trim() || t.user_id) + (t.username ? " (@" + t.username + ")" : "");
+        [sa, sb].forEach((sel) => { const o = document.createElement("option"); o.value = t.user_id; o.textContent = lbl; sel.appendChild(o); });
+      });
+      if (prevA) sa.value = prevA;
+      if (prevB) sb.value = prevB; else if (d.targets.length > 1) sb.value = d.targets[1].user_id;
+
+      // Targets + 24h Heatmap
+      const tl = $("targets-list");
+      tl.innerHTML = d.targets.length ? "" : '<div class="muted">هنوز کاربری اضافه نشده است.</div>';
+      d.targets.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const hm = (t.heatmap && t.heatmap.hours) || [];
+        const mx = Math.max(1, ...hm);
+        const bars = hm.map((v, hr) => `<i title="ساعت ${hr}:00 (${v} دقیقه)" style="height:${Math.max(8, Math.round((v / mx) * 100))}%"></i>`).join("");
+        const sleepInfo = (t.heatmap && t.heatmap.sleep_start >= 0) ? ` · خواب تخمینی: ${String(t.heatmap.sleep_start).padStart(2,"0")}:00 تا ${String(t.heatmap.sleep_end).padStart(2,"0")}:00` : "";
+        row.innerHTML = `<div style="flex:1;min-width:220px"><span class="dot ${t.is_online ? "dot--on" : ""}"></span><b>${esc((t.first_name + " " + t.last_name).trim() || t.user_id)}</b> <span class="muted">${t.username ? "@" + esc(t.username) : t.user_id}</span><div class="muted">امروز: ${t.today_sessions} بار (${esc(t.today_duration)})${sleepInfo}</div><div class="hmap">${bars}</div></div>`;
+        const acts = document.createElement("div");
+        acts.style.display = "flex"; acts.style.gap = "6px";
+        const bN = document.createElement("button"); bN.className = "btn btn--sm"; bN.textContent = t.notify_online ? "اعلان روشن" : "سایلنت";
+        bN.onclick = async () => { await api("/api/radar/toggle", { user_id: t.user_id, field: "notify_online" }); refresh(); };
+        const bC = document.createElement("button"); bC.className = "btn btn--sm"; bC.textContent = "چک";
+        bC.onclick = async () => { await api("/api/radar/check", { user_id: t.user_id }); refresh(); };
+        const bD = document.createElement("button"); bD.className = "btn btn--sm btn--rose"; bD.textContent = "حذف";
+        bD.onclick = async () => { await api("/api/radar/remove", { user_id: t.user_id }); refresh(); };
+        acts.append(bN, bC, bD); row.appendChild(acts); tl.appendChild(row);
+      });
+
+      const sl = $("sessions-list");
+      sl.innerHTML = d.sessions.length ? "" : '<div class="muted">هنوز حضوری ثبت نشده است.</div>';
+      d.sessions.forEach((s) => {
+        const row = document.createElement("div"); row.className = "row";
+        row.innerHTML = `<span><b>${esc(s.first_name || s.user_id)}</b> ${s.username ? "(@" + esc(s.username) + ")" : ""}</span><span class="muted">${esc(s.started_fmt)} · <b>${esc(s.duration_fmt)}</b></span>`;
+        sl.appendChild(row);
+      });
+
+      const gal = $("photo-gallery");
+      gal.innerHTML = (d.photos || []).map((p) => `<div class="gcard"><img src="${esc(p.url)}" alt=""><small>${esc(p.first_name || p.user_id)} · ${esc(p.created_fmt)}</small></div>`).join("");
+
+      const cl = $("changes-list");
+      cl.innerHTML = d.changes.length ? "" : '<div class="muted">هنوز تغییر پروفایلی ثبت نشده است.</div>';
+      const fl = { username: "یوزرنیم", name: "نام", bio: "بیو", photo: "عکس پروفایل" };
+      d.changes.forEach((c) => {
+        const row = document.createElement("div"); row.className = "row";
+        row.innerHTML = `<div><b>${esc(c.first_name || c.user_id)}</b> · ${fl[c.field] || esc(c.field)}<div class="muted">${c.field === "photo" ? "عکس جدید آرشیو شد" : esc(c.old_value || "—") + " ← " + esc(c.new_value || "—")}</div></div><span class="muted">${esc(c.created_fmt)}</span>`;
+        cl.appendChild(row);
+      });
+
+      const igl = $("ig-list");
+      igl.innerHTML = (d.ig_targets || []).length ? "" : '<div class="muted">هنوز پیج اینستاگرامی اضافه نشده است.</div>';
+      (d.ig_targets || []).forEach((g) => {
+        const row = document.createElement("div"); row.className = "row";
+        row.innerHTML = `<div><b>@${esc(g.username)}</b> <span class="muted">(${g.is_private ? "خصوصی" : "عمومی"})</span><div class="muted">فالوور: ${g.followers} · فالوینگ: ${g.following} · پست: ${g.posts}</div></div>`;
+        const bD = document.createElement("button"); bD.className = "btn btn--sm btn--rose"; bD.textContent = "حذف";
+        bD.onclick = async () => { await api("/api/radar/ig/remove", { username: g.username }); refresh(); };
+        row.appendChild(bD); igl.appendChild(row);
+      });
+
+      
+      const pchl = $("pch-list");
+      if (pchl) {
+        pchl.innerHTML = (d.public_channels || []).length ? "" : '<div class="muted">کانال خبری ثبت نشده است.</div>';
+        (d.public_channels || []).forEach((c) => {
+          const r = document.createElement("div"); r.className = "row";
+          r.innerHTML = `<span><b>@${esc(c.username)}</b> · <span class="muted">${c.translate_fa ? "ترجمه فارسی" : "اصلی"}</span></span>`;
+          const b = document.createElement("button"); b.className = "btn btn--sm btn--rose"; b.textContent = "حذف";
+          b.onclick = async () => { await api("/api/radar/channel/remove", { username: c.username }); refresh(); };
+          r.appendChild(b); pchl.appendChild(r);
+        });
+      }
+
+      const igc = $("ig-changes");
+      igc.innerHTML = (d.ig_changes || []).map((c) => `<div class="row"><span><b>@${esc(c.username)}</b> · ${esc(c.field)}: ${esc(c.old_value)} ← ${esc(c.new_value)}</span><span class="muted">${esc(c.created_fmt)}</span></div>`).join("");
+    } catch (e) { if (e.message !== "auth") console.error(e); }
+  }
+
+  $("lock-form").onsubmit = async (e) => { e.preventDefault(); const r = await api("/api/radar/login", { token: $("lock-token").value.trim() }); if (r.ok) { $("lock").hidden = true; refresh(); } else { $("lock-err").hidden = false; } };
+  $("add-form").onsubmit = async (e) => { e.preventDefault(); const q = $("add-input").value.trim(); if (!q) return; await api("/api/radar/add", { query: q }); $("add-input").value = ""; refresh(); };
+  $("ig-form").onsubmit = async (e) => { e.preventDefault(); const u = $("ig-input").value.trim(); if (!u) return; await api("/api/radar/ig/add", { username: u }); $("ig-input").value = ""; refresh(); };
+  $("btn-sync").onclick = async () => {
+    const a = $("sync-a").value, b = $("sync-b").value;
+    if (!a || !b || a === b) { $("sync-out").textContent = "دو کاربر متفاوت انتخاب کنید."; return; }
+    const r = await api("/api/radar/sync", { user_a: Number(a), user_b: Number(b), hours: 48 });
+    if (r.ok) {
+      const x = r.result;
+      $("sync-out").innerHTML = `<div class="sync-score">${x.score}%</div><div class="muted" style="text-align:center">برخورد هم‌زمان: <b>${x.sync_hits} بار</b> · زمان مشترک: <b>${esc(x.overlap_fmt)}</b></div>`;
+    }
+  };
+  
+  $("dom-form").onsubmit = async (e) => {
+    e.preventDefault(); const dom = $("dom-input").value.trim(); if (!dom) return;
+    $("dom-out").textContent = "در حال بررسی...";
+    const r = await api("/api/radar/domain", { domain: dom });
+    if (!r.ok) { $("dom-out").textContent = r.error || "خطا"; return; }
+    const x = r.result;
+    $("dom-out").innerHTML = `<div class="row"><div><b>${esc(x.domain)}</b><div class="muted">IP: ${esc((x.ips||[]).join(", ")||"—")} · HTTP: ${x.http.status} · SSL: ${x.ssl.valid ? "معتبر ("+x.ssl.days_left+" روز)" : "نامعتبر"} · Wayback: ${x.wayback.available ? '<a style="color:var(--accent2)" target="_blank" href="'+esc(x.wayback.url)+'">آرشیو</a>' : "ندارد"}</div></div></div>`;
+  };
+  $("exif-form").onsubmit = async (e) => {
+    e.preventDefault(); const f = $("exif-file").files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    const resp = await fetch("/api/radar/exif", { method: "POST", body: fd });
+    const r = await resp.json();
+    if (!r.ok) { $("exif-out").textContent = r.error || "خطا"; return; }
+    const i = r.info;
+    $("exif-out").innerHTML = `<div class="row"><div><b>${i.width}×${i.height}</b> · EXIF حذف‌شده: ${i.exif_count} · GPS: ${i.has_gps ? "پاک شد" : "نداشت"}</div><a class="btn btn--primary btn--sm" download="clean_no_exif.jpg" href="${r.clean_data_url}">دانلود فایل پاک</a></div>`;
+  };
+  $("pch-form").onsubmit = async (e) => {
+    e.preventDefault(); const u = $("pch-input").value.trim(); if (!u) return;
+    await api("/api/radar/channel/add", { username: u, translate_fa: $("pch-tr").checked });
+    $("pch-input").value = ""; refresh();
+  };
+
+  $("btn-refresh").onclick = refresh;
+  refresh();
+  setInterval(refresh, 15000);
+})();
+</script>
+</body>
+</html>
